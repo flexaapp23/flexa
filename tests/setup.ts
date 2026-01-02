@@ -1,5 +1,8 @@
 import React from 'react';
 
+// Ensure __DEV__ is defined in test env
+(globalThis as any).__DEV__ = true;
+
 const memoryStore: Record<string, string> = {};
 
 vi.mock('@react-native-async-storage/async-storage', () => {
@@ -35,5 +38,12 @@ vi.mock('react-native', async () => {
     Alert: { alert: vi.fn() },
     SafeAreaView: (props: any) => React.createElement('div', props, props.children),
     TouchableOpacity: (props: any) => React.createElement('button', { onClick: props.onPress }, props.children),
+    // minimal native mocks used by some expo packages
+    TurboModuleRegistry: { getEnforcing: () => ({}) },
   };
+});
+
+// Provide a small mock for expo-modules-core to avoid runtime errors in tests
+vi.mock('expo-modules-core', async () => {
+  return { requireNativeModule: () => ({}) };
 });
