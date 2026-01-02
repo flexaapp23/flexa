@@ -1,9 +1,62 @@
 import HStack from '@/app/components/ui/HStack';
+import { getPreferences, setPreferences } from '@/app/services/vibeService';
 import { credit, getBalance } from '@/app/services/walletService';
+import HeartProgress from '@/components/HeartProgress';
 import FancyIcon from '@/components/ui/FancyIcon';
 import React, { useEffect, useState } from 'react';
-import { Alert, SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, FlatList, SafeAreaView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useAuth } from '../context/AuthContext';
+
+function VibePreferencesComponent() {
+  const { user } = useAuth();
+  const [prefs, setPrefs] = useState<any>({ notify_likes: true, notify_comments: true, is_public: true, blocked_users: [] });
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      if (!user) return;
+      const p = await getPreferences(user.id);
+      if (!mounted) return;
+      setPrefs(p);
+    })();
+    return () => { mounted = false; };
+  }, [user]);
+
+  const update = async (patch: Partial<typeof prefs>) => {
+    if (!user) return;
+    const next = { ...prefs, ...patch };
+    setPrefs(next);
+    await setPreferences(user.id, patch);
+  };
+
+  return (
+    <View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <Text style={{ color: '#fff' }}>Notify on likes</Text>
+        <Switch value={prefs.notify_likes} onValueChange={(v) => update({ notify_likes: v })} />
+      </View>
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+        <Text style={{ color: '#fff' }}>Notify on comments</Text>
+        <Switch value={prefs.notify_comments} onValueChange={(v) => update({ notify_comments: v })} />
+      </View>
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text style={{ color: '#fff' }}>Default post privacy (public)</Text>
+        <Switch value={prefs.is_public} onValueChange={(v) => update({ is_public: v })} />
+      </View>
+
+      <View style={{ marginTop: 12 }}>
+        <Text style={{ color: '#fff', marginBottom: 8 }}>Blocked users</Text>
+        <FlatList data={prefs.blocked_users} keyExtractor={(id) => id} renderItem={({ item }) => (
+          <View style={{ padding: 8, backgroundColor: '#111827', borderRadius: 8, marginBottom: 8 }}>
+            <Text style={{ color: '#fff' }}>{item}</Text>
+          </View>
+        )} />
+      </View>
+    </View>
+  );
+}
 
 export default function SettingsScreen() {
   const { user, signOut, setAdmin } = useAuth();
@@ -145,6 +198,11 @@ export default function SettingsScreen() {
         </View>
 
         <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Vibe Preferences</Text>
+          <VibePreferencesComponent />
+        </View>
+
+        <View style={styles.section}>
           <Text style={styles.sectionTitle}>Experience</Text>
           <Text style={styles.sectionText}>Trust-first experience, compact UI</Text>
           <HStack spacing={8} style={{ marginTop: 8 }}>
@@ -268,4 +326,5 @@ const styles = StyleSheet.create({
 
   walletCard: { backgroundColor: '#121212', padding: 16, borderRadius: 12, alignItems: 'center', marginTop: 12 },
   walletBalance: { color: '#fff', marginTop: 8, fontWeight: '700' },
+  btn: { backgroundColor: '#6C5CE7', padding: 12, borderRadius: 8, alignItems: 'center' },
 });

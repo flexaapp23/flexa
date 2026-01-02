@@ -1,0 +1,37 @@
+version: '3.8'
+services:
+  lmarena:
+    build: ./bridge
+    container_name: lmarena
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8080
+      # Add any LMArenaBridge-specific envs here, e.g. fixes/experimental flags
+      # - LM_ARENA_EXPERIMENTAL_ANTIBOT=true
+    ports:
+      - '8080:8080'
+    restart: unless-stopped
+
+  pyproxy:
+    build:
+      context: ./pyserver
+    container_name: lmarena-pyproxy
+    env_file:
+      - ./pyserver/.env
+    environment:
+      - PORT=3000
+      - BRIDGE_URL=http://lmarena:8080
+      - OPENROUTER_ENDPOINT=${OPENROUTER_ENDPOINT}
+      # OPENROUTER_API_KEY is loaded from ./pyserver/.env via env_file
+      # You can mount a users.json to /config/users.json to control mapping
+    ports:
+      - '3000:3000'
+    # Example volume to mount a users.json from host (uncomment and edit the host path):
+    # volumes:
+    #   - ./users.json:/config/users.json:ro
+    depends_on:
+      - lmarena
+    restart: unless-stopped
+networks:
+  default:
+    name: lmarena-net
