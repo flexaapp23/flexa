@@ -11,6 +11,8 @@
     "web": "expo start --web",
     "start:web:no-doctor": "cross-env EXPO_NO_DOCTOR=1 expo start --web",
     "start:web:no-doctor:win": "set \"EXPO_NO_DOCTOR=1\" && expo start --web",
+    "start:android": "cross-env EXPO_NO_DOCTOR=1 expo start --android",
+    "start:android:tunnel": "cross-env EXPO_NO_DOCTOR=1 expo start --tunnel --android",
     "lint": "expo lint",
     "check": "npx tsc --noEmit && npx eslint . --ext .ts,.tsx --max-warnings=0",
     "doctor:fix": "expo doctor --fix-dependencies",
