@@ -51,7 +51,7 @@ export default function FeedScreen() {
         <HStack spacing={8} style={{ alignItems: 'center', justifyContent: 'space-between' }}>
           <HStack spacing={8} style={{ alignItems: 'center' }}>
             <FancyIcon name="feed" size={38} bg="#0ea5e9" />
-            <Text style={styles.title}>فید</Text>
+            <Text style={styles.title}>vibe</Text>
           </HStack>
 
           <GradientButton title="Continue" onPress={() => alert('Continue pressed')} />

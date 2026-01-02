@@ -39,9 +39,9 @@ export default function ShopScreen() {
       <View style={styles.header}>
         <HStack spacing={8} style={{ alignItems: 'center' }}>
           <FancyIcon name="shop" size={36} bg="#6C5CE7" />
-          <Text style={[styles.title, { color: '#fff' }]}>فروشگاه</Text>
+          <Text style={[styles.title, { color: '#fff' }]}>store</Text>
         </HStack>
-        <Text style={[styles.subtitle, { color: '#c7b9ff' }]}>آیتم‌ها را ببینید و خرید امن با نگهداری وجوه در اسکورَو انجام دهید.</Text>
+        <Text style={[styles.subtitle, { color: '#c7b9ff' }]}>Browse items and purchase securely using escrow.</Text>
       </View>
 
       <ShopAnimatedCardsView />
